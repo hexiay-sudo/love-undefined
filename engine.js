@@ -10,11 +10,25 @@ case 4:if(rand()<.09){finish(p[0]+' 主动结束交流。',p[16]);break}add(['�
 case 5:if(friction>0||rand()<.32){conflict10();break}add('今天聊得挺自在的。');ask('要不要先休息一会儿？',['好，晚点再聊。','我还想聊一会儿。','今天就到这里吧。'],i=>{add(i===1?'好啊，再聊一会儿。':'嗯，明天见。');if(i===1)warmth++;next()});break;
 case 6:add('第三天 · 晚上','day');let f=facts.find(x=>x.q==='压力时的需要');if(f)add('昨天你说压力大的时候更需要'+f.a+'，我记住了。');ask(lastMood===1||lastStress===2?'今天感觉好一点了吗？':'今天过得怎么样？',['好多了，谢谢你记得。','还是有点累。','其实今天挺开心的。'],i=>{add(i===0?'那就好。':i===1?'那今天不用聊太久。':'那挺好的，听起来今天比昨天顺利。');if(i===0)warmth++;ask('这几天聊下来，你觉得和陌生人聊天有什么不一样？',['比想象中自在。','有些地方还是不太习惯。','我觉得还需要时间。'],j=>{add(['我也有一点这种感觉。','嗯，匿名也不是万能的。','对，才认识几天。'][j]);if(j===0)shared++;next()})});break;
 case 7:if(!safe&&shared>=3&&rand()<.38){sensitive10();break}ask('有时候我会好奇，我们在现实里会不会也聊得来。',['我也有点好奇。','不一定，现实可能很不同。','现在这样就挺好。'],i=>{add(['嗯，不过不用急着知道。','确实，文字和现实不一样。','好，那就先这样。'][i]);if(i===0)warmth++;next()});break;
-case 8:romantic=warmth>=4&&shared>=3&&friction<3&&rand()<.75;if(romantic)add(affectionBridge[idx]);add(romantic?p[15]:['这几天聊得挺轻松的。','认识你还挺有意思的。','哈哈这几天过得好快。','谢谢你听我讲这些小事。','我觉得我们可以继续了解。','最近偶尔会想起聊过的话。','有个能分享日常的人挺好。','这几天还挺开心的。'][idx]);ask(romantic?'不知道你有没有类似的感觉。':'你觉得我们之后还要继续聊吗？',romantic?['我也有一点期待你的消息。','我喜欢聊天，但还不确定是不是喜欢。','我更愿意当朋友。']:['可以啊，慢慢认识。','我还不确定。','可能就到这里吧。'],i=>{add(romantic?['听到这个挺开心的。','嗯，不用现在定义。','谢谢你直接告诉我。'][i]:['好，不急。','没关系。','好，谢谢这几天的交流。'][i]);if(!romantic&&i===2){finish('你选择结束交流。');return}if(i===2)romantic=false;next()});break;
+case 8:romantic=warmth>=5&&shared>=4&&friction<3&&history.filter(x=>x.type==='own').length>=12&&history.filter(x=>x.type==='day'&&x.t==='数小时后').length===0&&rand()<.75;if(romantic)add(affectionBridge[idx]);add(romantic?p[15]:['这几天聊得挺轻松的。','认识你还挺有意思的。','哈哈这几天过得好快。','谢谢你听我讲这些小事。','我觉得我们可以继续了解。','最近偶尔会想起聊过的话。','有个能分享日常的人挺好。','这几天还挺开心的。'][idx]);ask(romantic?'不知道你有没有类似的感觉。':'你觉得我们之后还要继续聊吗？',romantic?['我也有一点期待你的消息。','我喜欢聊天，但还不确定是不是喜欢。','我更愿意当朋友。']:['可以啊，慢慢认识。','我还不确定。','可能就到这里吧。'],i=>{add(romantic?['听到这个挺开心的。','嗯，不用现在定义。','谢谢你直接告诉我。'][i]:['好，不急。','没关系。','好，谢谢这几天的交流。'][i]);if(!romantic&&i===2){finish('你选择结束交流。');return}if(i===2)romantic=false;next()});break;
 case 9:step=20;interest=warmth;comfort=2-friction*.4;future();break;
 }}
 function conflict10(){let f=facts.find(x=>x.q==='压力时的需要');let msg=conflictLines[idx](lastPreference,lastStress,lastPlan);add(msg);ask('',['这句话让我有点不舒服。','你为什么这么想？','我理解你今天心情不好，但我们换个话题吧。'],i=>{if(i===0||i===1){friction++;if(rand()< (idx===4||idx===5?.45:.15)){add('我觉得没必要解释这么多。');ask('',['我希望你尊重我的感受。','先不聊这个了。','我想结束交流。'],j=>{if(j===2){finish('你选择结束交流。');return}if(j===0){finish(p[0]+' 主动结束交流。','我觉得我们可能不太合适。');return}add('好。');next()});return}add(p[14]);repairCount++;ask('你愿意继续聊吗？',['谢谢你愿意解释。','我需要一点时间。','我不想继续了。'],j=>{if(j===2){finish('你选择结束交流。');return}if(j===0){friction=Math.max(0,friction-1);shared++}add(j===0?'好，我们慢慢聊。':'明白，先休息一下。');next()})}else{add('好，刚才可能说得有点急。');next()}})}
 function sensitive10(){add('聊了这么久，我有时会想象屏幕另一边的人是什么样的。');add(idx===7?'我有点好奇你的性别，不过你不想说也可以。':'有个比较私人的问题：你觉得身体吸引重要吗？');ask('',['重要，但不是全部。','每个人的感受不一样。','我不想讨论这个。'],i=>{if(i===2&&(idx===5||idx===4)&&rand()<.55){add('只是问问，有必要这么敏感吗？');friction++;ask('',['请尊重我的边界。','换个话题。','结束交流。'],j=>{if(j===2){finish('你选择结束交流。');return}add(j===0?p[14]:'好，不聊了。');next()})}else{add(i===2?'好，不聊这个。':'嗯，我明白你的意思。');next()}})}
-function skip(){miss++;add('模拟时间过去 · 数小时后','day');if(miss>=3){finish(p[0]+' 不再等待，结束了交流。',p[16]);return}add('可能你在忙，晚点再聊。');next()}
+function skip(){pauseForReply(choices.slice())}
+function pauseForReply(original){
+ token++; pending=null; miss++; warmth=Math.max(0,warmth-1); interest-=.5; romantic=false;
+ add('数小时后','day');
+ if(miss===1)add(['你在忙吗？有空再回就好。','你先忙吧。','人呢哈哈？忙完再说。','是不是在忙？晚点聊吧。','你忙完再联系我吧。','算了，你忙吧。','有空再聊，不急。','你是不是有事去了？'][idx]);
+ else if(miss===2)add(['我先不打扰你了。','等你有空再联系。','那我先撤啦。','我先不发消息了。','我不太喜欢一直单方面发消息。','嗯，先这样。','我先去忙自己的事了。','那我等你来找我吧。'][idx]);
+ if(miss>=3){finish(p[0]+' 已结束交流。','感觉我们聊天的节奏不太一样，先到这里吧。');return}
+ chat([['刚才有事，抱歉没回。',()=>returnToReply(original,true)],['刚才没什么心情聊天。',()=>returnToReply(original,false)],['继续暂时不回复',()=>pauseForReply(original),false]],'交流已暂停 · 等待你的消息');
+}
+function returnToReply(original,apology){
+ if(miss>=2&&[1,4,5].includes(idx)&&rand()<.5){finish(p[0]+' 已结束交流。','没关系，不过我现在不太想继续聊了。');return}
+ add(apology?['没事，我还以为你不想聊了。','了解。','哦哦，回来啦。','没事，刚才有点担心。','好，知道了。','嗯。','没事，忙完就好。','哦，原来如此。'][idx]:'明白。你想接着刚才的话题聊吗？');
+ chat(original.filter(o=>o[0]!=='暂时不回复').concat([['暂时不回复',()=>pauseForReply(original),false]]));
+}
+
 function welcome(){token++;groupPage=0;declined=new Set();incoming=Math.floor(rand()*8);show(`<div class="hero"><div class="hero-copy"><span class="eyebrow">LOVE, UNDEFINED. / V10.1</span><h1>先认识一个人，<br>再认识一种可能。</h1><p>在看见对方之前，先看看对方眼中的世界。</p>${b('开始探索 →','begin(false)','primary')}${b('跳过敏感话题','begin(true)')}</div><div class="hero-art"><img src="rain-moment.jpg" alt="晚霞"><span>Beyond labels. Beyond expectations.</span></div></div><div class="features"><div><b>01 / 匿名相遇</b><p>八个独立的人，不以外貌开始。</p></div><div><b>02 / 真实交流</b><p>日常、分歧、好感与不确定性。</p></div><div><b>03 / 自主选择</b><p>没有必须达成的关系。</p></div></div><p class="note">18岁以上课程模拟。角色、照片和对话均为虚构。可能出现拒绝、轻度冒犯与非露骨亲密话题。无需提供个人资料，可随时退出。</p>`)}
 
